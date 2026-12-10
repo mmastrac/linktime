@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- ELF: a live section with no submitted items no longer fails to link under
+  `-Clinker-plugin-lto` with `undefined symbol: __start_...`/`__stop_...`. Each
+  section now emits a zero-byte retained anchor section so the linker always
+  synthesizes its bounds.
+
 ## [0.19.4] - 2026-11-13
 
 ### Added
