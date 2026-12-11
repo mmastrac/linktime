@@ -20,7 +20,10 @@ fn main() {
     assert!(EMPTY.is_empty());
     assert!(EMPTY_MUTABLE.is_empty());
     assert!(EMPTY_MOVABLE.is_empty());
-    // Sorting an empty movable section touches the backref bounds.
+    // Read the backref bounds explicitly: `sort_unstable` returns early for
+    // fewer than two items without touching them, and unread bounds could be
+    // dropped by LTO, leaving the backref section's symbols unchecked.
+    assert!(unsafe { EMPTY_MOVABLE.as_mut_backrefs() }.is_empty());
     unsafe { EMPTY_MOVABLE.sort_unstable() };
     println!("EMPTY: {} {} {}", EMPTY.len(), EMPTY_MUTABLE.len(), EMPTY_MOVABLE.len());
 
