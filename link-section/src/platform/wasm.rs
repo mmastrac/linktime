@@ -786,7 +786,11 @@ pub struct RefStorage<T: 'static> {
 
 impl<T> RefStorage<T> {
     /// Storage for a `Ref` into `section`, resolved lazily on first deref.
-    pub const fn new(section: *const LinkSectionInfoLock<LinkSectionInfo>) -> Self {
+    ///
+    /// # Safety
+    ///
+    /// `section` must point to a valid section info lock.
+    pub const unsafe fn new(section: *const LinkSectionInfoLock<LinkSectionInfo>) -> Self {
         Self {
             ptr: UnsafeCell::new(ptr::null()),
             section,
@@ -822,7 +826,13 @@ pub struct MovableRefStorage<T: 'static> {
 
 impl<T> MovableRefStorage<T> {
     /// Storage for a `MovableRef` into `section`, resolved lazily on first deref.
-    pub const fn new(
+    ///
+    /// # Safety
+    ///
+    /// `ptr` must be null or point to a valid `T` that remains valid for as
+    /// long as this storage is used, and `section` must point to a valid
+    /// section info lock.
+    pub const unsafe fn new(
         ptr: *const T,
         section: *const LinkSectionInfoLock<LinkSectionMovableInfo>,
     ) -> Self {

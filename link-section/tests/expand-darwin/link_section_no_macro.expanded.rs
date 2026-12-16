@@ -7,24 +7,26 @@ impl FOO {
     pub const fn const_deref(&self) -> &'static TypedSection<fn()> {
         static SECTION: TypedSection<fn()> = {
             let section = {
-                ::link_section::__support::PtrBounds::new(
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "\u{1}section$start$__DATA$my_crateFOO"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "\u{1}section$end$__DATA$my_crateFOO"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                )
+                unsafe {
+                    ::link_section::__support::PtrBounds::new(
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "\u{1}section$start$__DATA$my_crateFOO"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "\u{1}section$end$__DATA$my_crateFOO"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                    )
+                }
             };
             let name = "__DATA,my_crateFOO";
             ::link_section::__support::validate_section_name(name);
@@ -86,24 +88,26 @@ impl BAR {
     pub const fn const_deref(&self) -> &'static TypedSection<fn()> {
         static SECTION: TypedSection<fn()> = {
             let section = {
-                ::link_section::__support::PtrBounds::new(
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "\u{1}section$start$__DATA$my_crate275b763e"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "\u{1}section$end$__DATA$my_crate275b763e"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                )
+                unsafe {
+                    ::link_section::__support::PtrBounds::new(
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "\u{1}section$start$__DATA$my_crate275b763e"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "\u{1}section$end$__DATA$my_crate275b763e"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                    )
+                }
             };
             let name = "__DATA,my_crate275b763e";
             ::link_section::__support::validate_section_name(name);

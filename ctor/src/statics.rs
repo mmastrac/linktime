@@ -49,6 +49,11 @@ const DROPPED: u8 = 0xff;
 /// SAFETY: This is safe because the static variable is either initialized
 /// and read-only, poisoned and panicing, or initializing (and will panic if
 /// multiple threads try to initialize it at the same time).
+///
+/// `T: Send` is intentionally not required: a `Static` is only ever placed in a
+/// `static` item (which is never dropped), so the value is never moved to or
+/// dropped on another thread. Callers of the `unsafe` [`Static::new`] must
+/// uphold this.
 unsafe impl<T: Sync> Sync for Static<T> {}
 
 impl<T: Sync> Static<T> {
@@ -57,6 +62,12 @@ impl<T: Sync> Static<T> {
     /// # Safety
     ///
     /// See the documentation for `Static` for more information.
+    ///
+    /// The returned value must be stored in a `static` item, or otherwise
+    /// never be dropped on a thread other than the one that initialized it.
+    /// `Static<T>` is `Sync` without requiring `T: Send`, so dropping it on
+    /// another thread after it was initialized through a shared reference
+    /// would move a possibly `!Send` value across threads.
     #[doc(hidden)]
     pub const unsafe fn new(initializer: fn() -> T) -> Self {
         Self {

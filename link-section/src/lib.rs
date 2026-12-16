@@ -450,7 +450,7 @@ pub mod __support {
                             $section
                         );
 
-                        $crate::MovableRef::new($crate::__support::MovableRefStorage::new(::core::ptr::null(), &raw const __LINK_SECTION_MOVABLE_INFO))
+                        $crate::MovableRef::new(unsafe { $crate::__support::MovableRefStorage::new(::core::ptr::null(), &raw const __LINK_SECTION_MOVABLE_INFO) })
                     }
                 )(
                     {
@@ -467,16 +467,20 @@ pub mod __support {
                             static __LINK_SECTION_MOVABLE_BACKREF: $crate::__support::SyncUnsafeCell<
                                 $crate::MovableBackref<__InSecStoredTy>
                             > = $crate::__support::SyncUnsafeCell::new(
-                                $crate::MovableBackref::new(
-                                    $crate::MovableRef::slot_ptr(&raw const $ident),
-                                )
+                                unsafe {
+                                    $crate::MovableBackref::new(
+                                        $crate::MovableRef::slot_ptr(&raw const $ident),
+                                    )
+                                }
                             );
                         );
 
-                        $crate::MovableRef::new($crate::__support::MovableRefStorage::new(
-                            (&raw const __LINK_SECTION_CONST_ITEM)
-                                .cast::<__InSecStoredTy>(),
-                        ))
+                        $crate::MovableRef::new(unsafe {
+                            $crate::__support::MovableRefStorage::new(
+                                (&raw const __LINK_SECTION_CONST_ITEM)
+                                    .cast::<__InSecStoredTy>(),
+                            )
+                        })
                     }
                 ))
             };
@@ -521,7 +525,7 @@ pub mod __support {
                             __LINK_SECTION_REF_INFO,
                             $section
                         );
-                        $crate::reference::Ref::new($crate::__support::RefStorage::new(&raw const __LINK_SECTION_REF_INFO))
+                        $crate::reference::Ref::new(unsafe { $crate::__support::RefStorage::new(&raw const __LINK_SECTION_REF_INFO) })
                     };
                 )
                 (

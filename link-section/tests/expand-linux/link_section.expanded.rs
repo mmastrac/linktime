@@ -16,24 +16,26 @@ impl FOO {
         static SECTION: TypedSection<fn()> = {
             let section = {
                 mod item {}
-                ::link_section::__support::PtrBounds::new(
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "__start__data_link_section_FOObh0r0BSfLQP"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "__stop__data_link_section_FOObh0r0BSfLQP"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                )
+                unsafe {
+                    ::link_section::__support::PtrBounds::new(
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "__start__data_link_section_FOObh0r0BSfLQP"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "__stop__data_link_section_FOObh0r0BSfLQP"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                    )
+                }
             };
             let name = "_data_link_section_FOObh0r0BSfLQP";
             ::link_section::__support::validate_section_name(name);

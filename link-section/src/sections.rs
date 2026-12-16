@@ -520,8 +520,14 @@ pub struct MovableBackref<T: 'static> {
 }
 
 impl<T> MovableBackref<T> {
+    /// Create a backref to `slot`.
+    ///
+    /// # Safety
+    ///
+    /// `slot` must point to a valid stable pointer slot that remains valid for
+    /// as long as this backref is used.
     #[doc(hidden)]
-    pub const fn new(slot: *const UnsafeCell<*const T>) -> Self {
+    pub const unsafe fn new(slot: *const UnsafeCell<*const T>) -> Self {
         Self { slot }
     }
 

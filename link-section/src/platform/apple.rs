@@ -8,23 +8,29 @@ macro_rules! __get_section_apple {
     (movable, name=$name:tt, type=$generic_ty:ty) => {
         {
             $crate::__support::MovableBounds::new(
-                $crate::__support::PtrBounds::new(
-                    $crate::__address_of_symbol!(item data start $name),
-                    $crate::__address_of_symbol!(item data end $name),
-                ),
-                $crate::__support::PtrBounds::new(
-                    $crate::__address_of_symbol!(backref data start $name),
-                    $crate::__address_of_symbol!(backref data end $name),
-                ),
+                unsafe {
+                    $crate::__support::PtrBounds::new(
+                        $crate::__address_of_symbol!(item data start $name),
+                        $crate::__address_of_symbol!(item data end $name),
+                    )
+                },
+                unsafe {
+                    $crate::__support::PtrBounds::new(
+                        $crate::__address_of_symbol!(backref data start $name),
+                        $crate::__address_of_symbol!(backref data end $name),
+                    )
+                },
             )
         }
     };
     ($section_type:ident, name=$name:tt, type=$generic_ty:ty) => {
         {
-            $crate::__support::PtrBounds::new(
-                $crate::__address_of_symbol!(item data start $name),
-                $crate::__address_of_symbol!(item data end $name),
-            )
+            unsafe {
+                $crate::__support::PtrBounds::new(
+                    $crate::__address_of_symbol!(item data start $name),
+                    $crate::__address_of_symbol!(item data end $name),
+                )
+            }
         }
     }
 }
