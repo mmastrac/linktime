@@ -8,24 +8,26 @@ impl FOO {
         static SECTION: TypedSection<fn()> = {
             let section = {
                 mod item {}
-                ::link_section::__support::PtrBounds::new(
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "__start__data_link_section_my_crateFOO"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "__stop__data_link_section_my_crateFOO"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                )
+                unsafe {
+                    ::link_section::__support::PtrBounds::new(
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "__start__data_link_section_my_crateFOO"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "__stop__data_link_section_my_crateFOO"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                    )
+                }
             };
             let name = "_data_link_section_my_crateFOO";
             ::link_section::__support::validate_section_name(name);
@@ -88,24 +90,26 @@ impl BAR {
         static SECTION: TypedSection<fn()> = {
             let section = {
                 mod item {}
-                ::link_section::__support::PtrBounds::new(
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "__start__data_link_section_my_crateFOO_packageBAR"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                    {
-                        #[allow(missing_unsafe_on_extern)]
-                        extern "C" {
-                            #[link_name = "__stop__data_link_section_my_crateFOO_packageBAR"]
-                            static __SYMBOL: u8;
-                        }
-                        unsafe { &raw const __SYMBOL as *const () }
-                    },
-                )
+                unsafe {
+                    ::link_section::__support::PtrBounds::new(
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "__start__data_link_section_my_crateFOO_packageBAR"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                        {
+                            #[allow(missing_unsafe_on_extern)]
+                            extern "C" {
+                                #[link_name = "__stop__data_link_section_my_crateFOO_packageBAR"]
+                                static __SYMBOL: u8;
+                            }
+                            unsafe { &raw const __SYMBOL as *const () }
+                        },
+                    )
+                }
             };
             let name = "_data_link_section_my_crateFOO_packageBAR";
             ::link_section::__support::validate_section_name(name);

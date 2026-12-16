@@ -18,8 +18,8 @@ macro_rules! __get_section_windows {
             if cfg!(miri) {
                 // Miri doesn't support link section sorting
                 $crate::__support::MovableBounds::new(
-                    PtrBounds::new(::core::ptr::null(), ::core::ptr::null()),
-                    PtrBounds::new(::core::ptr::null(), ::core::ptr::null()),
+                    unsafe { PtrBounds::new(::core::ptr::null(), ::core::ptr::null()) },
+                    unsafe { PtrBounds::new(::core::ptr::null(), ::core::ptr::null()) },
                 )
             } else {
                 add_section_link_attribute!(
@@ -58,8 +58,8 @@ macro_rules! __get_section_windows {
                 let ref_end = unsafe { &raw const __REF_END as *const () };
 
                 $crate::__support::MovableBounds::new(
-                    PtrBounds::new(start, end),
-                    PtrBounds::new(ref_start, ref_end),
+                    unsafe { PtrBounds::new(start, end) },
+                    unsafe { PtrBounds::new(ref_start, ref_end) },
                 )
             }
         }
@@ -75,7 +75,7 @@ macro_rules! __get_section_windows {
 
             if cfg!(miri) {
                 // Miri doesn't support link section sorting
-                PtrBounds::new(::core::ptr::null(), ::core::ptr::null())
+                unsafe { PtrBounds::new(::core::ptr::null(), ::core::ptr::null()) }
             } else {
                 add_section_link_attribute!(
                     item data start $ident
@@ -93,7 +93,7 @@ macro_rules! __get_section_windows {
                 );
                 let end = unsafe { &raw const __END as *const () };
 
-                PtrBounds::new(start, end)
+                unsafe { PtrBounds::new(start, end) }
             }
         }
     };
@@ -106,7 +106,7 @@ macro_rules! __get_section_windows {
 
             if cfg!(miri) {
                 // Miri doesn't support link section sorting
-                PtrBounds::new(::core::ptr::null(), ::core::ptr::null())
+                unsafe { PtrBounds::new(::core::ptr::null(), ::core::ptr::null()) }
             } else {
                 add_section_link_attribute!(
                     item data start $ident
@@ -124,7 +124,7 @@ macro_rules! __get_section_windows {
                 );
                 let end = unsafe { &raw const __END as *const () };
 
-                PtrBounds::new(start, end)
+                unsafe { PtrBounds::new(start, end) }
             }
         }
     }

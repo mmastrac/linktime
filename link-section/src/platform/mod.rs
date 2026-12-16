@@ -152,7 +152,13 @@ pub struct PtrBounds {
 
 impl PtrBounds {
     /// Bounds covering `[start, end)`.
-    pub const fn new(start: *const (), end: *const ()) -> Self {
+    ///
+    /// # Safety
+    ///
+    /// `start` and `end` must both be derived from the same allocation (or
+    /// linker section), with `start <= end`, and `[start, end)` must remain
+    /// valid for as long as these bounds are used.
+    pub const unsafe fn new(start: *const (), end: *const ()) -> Self {
         Self { start, end }
     }
 
@@ -259,7 +265,12 @@ pub struct MovableRefStorage<T: 'static> {
 #[cfg(not(target_family = "wasm"))]
 impl<T> MovableRefStorage<T> {
     /// Storage whose slot initially points at `ptr`.
-    pub const fn new(ptr: *const T) -> Self {
+    ///
+    /// # Safety
+    ///
+    /// `ptr` must be null or point to a valid `T` that remains valid for as
+    /// long as this storage is used.
+    pub const unsafe fn new(ptr: *const T) -> Self {
         Self {
             slot: SyncUnsafeCell::new(ptr),
         }
