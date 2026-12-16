@@ -1,6 +1,6 @@
 [package]
 name = "scattered-collect"
-version = "0.22.2"
+version = "0.22.3"
 edition = "2024"
 authors.workspace = true
 license.workspace = true

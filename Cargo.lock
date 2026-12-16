@@ -237,10 +237,10 @@ dependencies = [
 
 [[package]]
 name = "ctor"
-version = "1.0.14"
+version = "1.0.15"
 dependencies = [
  "libc-print",
- "link-section 0.19.4",
+ "link-section 0.19.5",
  "linktime-proc-macro 0.2.3",
  "macrotest",
  "tempfile",
@@ -338,10 +338,10 @@ dependencies = [
 
 [[package]]
 name = "dtor"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "libc-print",
- "link-section 0.19.4",
+ "link-section 0.19.5",
  "linktime-proc-macro 0.2.3",
  "macrotest",
  "tempfile",
@@ -534,7 +534,7 @@ dependencies = [
 
 [[package]]
 name = "link-section"
-version = "0.19.4"
+version = "0.19.5"
 dependencies = [
  "linktime-proc-macro 0.2.3",
  "macrotest",
@@ -557,12 +557,12 @@ dependencies = [
 
 [[package]]
 name = "linktime"
-version = "0.19.1"
+version = "0.19.2"
 dependencies = [
- "ctor 1.0.14",
- "dtor 1.0.7",
+ "ctor 1.0.15",
+ "dtor 1.0.8",
  "libc-print",
- "link-section 0.19.4",
+ "link-section 0.19.5",
  "linktime-proc-macro 0.2.3",
 ]
 
@@ -845,14 +845,14 @@ dependencies = [
 
 [[package]]
 name = "scattered-collect"
-version = "0.22.2"
+version = "0.22.3"
 dependencies = [
  "codspeed-divan-compat",
- "ctor 1.0.14",
- "link-section 0.19.4",
- "linktime 0.19.1",
+ "ctor 1.0.15",
+ "link-section 0.19.5",
+ "linktime 0.19.2",
  "linktime-proc-macro 0.2.3",
- "scattered-collect 0.22.2",
+ "scattered-collect 0.22.3",
  "trybuild",
  "wide",
  "xxhash-rust",
