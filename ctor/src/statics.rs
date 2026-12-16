@@ -52,8 +52,7 @@ const DROPPED: u8 = 0xff;
 ///
 /// `T: Send` is intentionally not required: a `Static` is only ever placed in a
 /// `static` item (which is never dropped), so the value is never moved to or
-/// dropped on another thread. Callers of the `unsafe` [`Static::new`] must
-/// uphold this.
+/// dropped on another thread.
 unsafe impl<T: Sync> Sync for Static<T> {}
 
 impl<T: Sync> Static<T> {
