@@ -1,0 +1,63 @@
+#!/usr/bin/env crok --v0
+# Regression: live sections declared in an rlib must link and read correctly
+# under ThinLTO with rust-lld, both as native objects and with
+# `-Clinker-plugin-lto`.
+#
+# Under the plugin, the bitcode symbol table pairs a strong undefined
+# `__start_`/`__stop_` reference (the Rust `extern` static) with the weak one
+# from module asm, and LLD resolves the pair as strong. Before the zero-byte
+# anchor section existed, an empty section failed to link with
+# `undefined symbol: __start_...`. Section GC stays on (the default).
+
+set NEED_OS "linux";
+# bsan's toolchain fails to read LTO bitcode.
+set SKIP_IF_BSAN "1";
+include "../../_setup.crok";
+if skip != "" {
+    exit script;
+}
+# NEED_OS is checked by a shell inside the sandbox, which does not see
+# TARGET_OS on sandboxed runs (an empty TARGET_OS doesn't skip), so also check
+# crok's own `TARGET_OS`, which crok evaluates itself. The BSD toolchains can't
+# drive rust-lld here (DragonFly's gcc rejects -fuse-ld=lld; FreeBSD's crt
+# objects use zlib debug sections that rust-lld can't read).
+if TARGET_OS != "linux" {
+    exit script;
+}
+defer {
+    $ cargo clean --quiet
+}
+
+# Force the toolchain's own rust-lld so its LLVM matches rustc's bitcode.
+$ sh -c 'd="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n "s/^host: //p")/bin/gcc-ld"; [ -x "$d/ld.lld" ] && printf "%s" "-Clink-arg=-B$d -Clink-arg=-fuse-ld=lld"; :'
+%SET lld
+*
+if lld == "" {
+    exit script;
+}
+
+# rustc < 1.89 emits ELF `#[used]` records without SHF_GNU_RETAIN, and LLD
+# defaults to `-z start-stop-gc`, so those records are collected regardless of
+# this test. That is a separate record-retention gap; keep it out of this
+# test by restoring the old GC rule on those toolchains only.
+$ sh -c 'm=$(rustc -V | sed -E "s/^rustc 1\.([0-9]+)\..*/\1/"); [ "$m" -lt 89 ] && printf "%s" "-Clink-arg=-Wl,-z,nostart-stop-gc"; :'
+%SET gc
+*
+
+set RUSTFLAGS "$rustflags $lld $gc";
+$ cargo run --quiet
+"""
+EMPTY: 0 0 0
+VALUES: [10, 32]
+COUNTERS: [101, 201]
+MOVABLE: [1, 3] lib=3 app=1
+"""
+
+set RUSTFLAGS "$rustflags $lld $gc -Clinker-plugin-lto";
+$ cargo run --quiet
+"""
+EMPTY: 0 0 0
+VALUES: [10, 32]
+COUNTERS: [101, 201]
+MOVABLE: [1, 3] lib=3 app=1
+"""
