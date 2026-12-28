@@ -194,9 +194,9 @@ Orphan sections are not sorted via numeric suffix (e.g.: `SECTION.1`,
 - Supports linker sorting: ❌
 
 On macOS, sections are configured via `__DATA` or `__TEXT` prefix and option
-suffixes (`regular`, `no_dead_strip`, etc.). The linker emits start and stop
-symbols, but Rust requires a (somewhat-stable) `\x01` prefix to avoid mangling
-the section name. macOS does not support ordering in the linker.
+suffixes (`regular`, `no_dead_strip`, etc.). The crate uses `getsectiondata` to
+look up each section in the executable or library that declares it. macOS does
+not support ordering in the linker.
 
 ### Windows
 

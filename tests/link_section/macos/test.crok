@@ -1,0 +1,16 @@
+#!/usr/bin/env crok --v0
+# The same section name must resolve independently in each Mach-O image.
+include "../../_setup.crok";
+if TARGET_OS != "macos" {
+    exit script;
+}
+defer {
+    $ cargo clean --quiet
+}
+
+$ cargo build --quiet --lib
+*
+$ cargo rustc --quiet --bin image -- -L native=target/debug -l dylib=section_fixture
+*
+$ ./target/debug/image
+! OK
