@@ -4,7 +4,7 @@ pub mod wasm;
 pub mod windows;
 
 #[cfg(target_vendor = "apple")]
-pub use apple::{get_section, section_name};
+pub use apple::{get_section, section_name, Bounds};
 #[cfg(all(
     not(target_family = "wasm"),
     not(target_os = "windows"),
@@ -22,8 +22,8 @@ pub use windows::{get_section, section_name};
 // Select the appropriate bounds and reference-storage types for the platform.
 #[cfg(target_family = "wasm")]
 pub use wasm::{Bounds, MovableBounds, MovableRefStorage, RefStorage};
-#[cfg(not(target_family = "wasm"))]
-pub use {PtrBounds as Bounds, PtrMovableBounds as MovableBounds};
+#[cfg(not(any(target_family = "wasm", target_vendor = "apple")))]
+pub use PtrBounds as Bounds;
 
 /// Rejects section names that cannot be represented on the current target.
 pub const fn validate_section_name(name: &str) {
@@ -175,16 +175,18 @@ impl PtrBounds {
 }
 
 /// Bounds for a movable section and its associated backref section.
-pub struct PtrMovableBounds {
+#[cfg(not(target_family = "wasm"))]
+pub struct MovableBounds {
     /// Bounds for the submitted values.
-    values: PtrBounds,
+    values: Bounds,
     /// Bounds for the submitted backrefs.
-    refs: PtrBounds,
+    refs: Bounds,
 }
 
-impl PtrMovableBounds {
+#[cfg(not(target_family = "wasm"))]
+impl MovableBounds {
     /// Create movable-section bounds.
-    pub const fn new(values: PtrBounds, refs: PtrBounds) -> Self {
+    pub const fn new(values: Bounds, refs: Bounds) -> Self {
         Self { values, refs }
     }
 

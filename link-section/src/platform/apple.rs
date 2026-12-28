@@ -1,43 +1,121 @@
-//! Apple platform: `section$start$` and `section$end$` symbols.
+//! Apple platform: look up sections in the Mach-O image that declares them.
 
-/// On Apple platforms, the linker provides a pointer to the start and end of
-/// the section regardless of the section's name.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! __get_section_apple {
     (movable, name=$name:tt, type=$generic_ty:ty) => {
-        {
-            $crate::__support::MovableBounds::new(
-                unsafe {
-                    $crate::__support::PtrBounds::new(
-                        $crate::__address_of_symbol!(item data start $name),
-                        $crate::__address_of_symbol!(item data end $name),
-                    )
-                },
-                unsafe {
-                    $crate::__support::PtrBounds::new(
-                        $crate::__address_of_symbol!(backref data start $name),
-                        $crate::__address_of_symbol!(backref data end $name),
-                    )
-                },
-            )
-        }
+        $crate::__support::MovableBounds::new(
+            $crate::__get_section_apple!(@bounds item $name),
+            $crate::__get_section_apple!(@bounds backref $name),
+        )
     };
     ($section_type:ident, name=$name:tt, type=$generic_ty:ty) => {
-        {
-            unsafe {
-                $crate::__support::PtrBounds::new(
-                    $crate::__address_of_symbol!(item data start $name),
-                    $crate::__address_of_symbol!(item data end $name),
-                )
-            }
-        }
-    }
+        $crate::__get_section_apple!(@bounds item $name)
+    };
+    (@bounds $kind:ident $name:tt) => {
+        $crate::__support::Bounds::new(
+            $crate::__support::section_name!(string $kind data lookup $name)
+        )
+    };
 }
 
 pub use crate::__get_section_apple as get_section;
 
-// \x01: "do not mangle" (ref https://github.com/rust-lang/rust-bindgen/issues/2935)
+#[cfg(target_vendor = "apple")]
+pub use mach_o::{macos_find_section, Bounds};
+
+#[cfg(target_vendor = "apple")]
+mod mach_o {
+    use super::{is_valid_section_name, write_bytes, MAX_LENGTH};
+    use crate::platform::SectionRange;
+    use core::ffi::{c_char, c_ulong, c_void};
+
+    unsafe extern "C" {
+        static __dso_handle: u8;
+        fn getsectiondata(
+            header: *const c_void,
+            segment: *const c_char,
+            section: *const c_char,
+            size: *mut c_ulong,
+        ) -> *const u8;
+    }
+
+    /// Look up a bare section name in the current Mach-O image's `__DATA` segment.
+    /// Returns the loaded address and size in bytes, or `None` for missing or
+    /// invalid names.
+    pub fn macos_find_section(name: &str) -> Option<(*const u8, usize)> {
+        Bounds::new(name).find_section()
+    }
+
+    /// A section name and the Mach-O header of its owning image.
+    pub struct Bounds {
+        header: *const c_void,
+        name: [u8; MAX_LENGTH + 1],
+    }
+
+    impl Bounds {
+        /// Capture the image at the section declaration, even if the lookup
+        /// code itself is in a different library.
+        pub const fn new(section: &str) -> Self {
+            // Mach-O permits all 16 bytes of the name to be occupied.
+            let mut name = [0; MAX_LENGTH + 1];
+            if is_valid_section_name(section) {
+                write_bytes(&mut name, 0, section.as_bytes());
+            }
+            // On Darwin the address of __dso_handle is the image's Mach header.
+            // Miri cannot resolve linker-defined statics.
+            let header = if cfg!(miri) {
+                core::ptr::null()
+            } else {
+                (&raw const __dso_handle).cast()
+            };
+            Self { header, name }
+        }
+
+        /// Find the data and byte size of this image's named __DATA section.
+        fn find_section(&self) -> Option<(*const u8, usize)> {
+            if self.header.is_null() || self.name[0] == 0 {
+                return None;
+            }
+            let mut size = 0;
+            // SAFETY: the header belongs to this loaded image, both names are
+            // NUL-terminated and size is writable. The result already includes
+            // the image slide.
+            let data = unsafe {
+                getsectiondata(
+                    self.header,
+                    c"__DATA".as_ptr(),
+                    self.name.as_ptr().cast(),
+                    &mut size,
+                )
+            };
+            (!data.is_null()).then_some((data, size as usize))
+        }
+
+        /// Missing sections have no submitted items.
+        pub fn range(&self) -> SectionRange {
+            let (start, size) = self.find_section().unwrap_or((core::ptr::null(), 0));
+            SectionRange::new(start.cast(), start.wrapping_add(size).cast())
+        }
+    }
+}
+
+#[cfg(all(test, target_vendor = "apple", not(miri)))]
+#[test]
+fn find_section_by_name() {
+    #[used]
+    #[link_section = "__DATA,sixteen_byte_key,regular,no_dead_strip"]
+    static ITEM: u32 = 42;
+
+    assert_eq!(
+        macos_find_section("sixteen_byte_key"),
+        Some(((&raw const ITEM).cast(), core::mem::size_of_val(&ITEM)))
+    );
+    assert_eq!(macos_find_section("sixteen_byte_keyX"), None);
+    assert_eq!(macos_find_section("__data\0x"), None);
+    assert_eq!(macos_find_section("missing"), None);
+}
+
 crate::__def_section_name! {
     __section_name_apple,
     {
@@ -45,8 +123,7 @@ crate::__def_section_name! {
         code bare =>    ("__TEXT,") __ ();
         data section => ("__DATA,") __ (",regular,no_dead_strip");
         code section => ("__TEXT,") __ (",regular,pure_instructions");
-        data start =>   ("\x01section$start$__DATA$") __ ();
-        data end =>     ("\x01section$end$__DATA$") __ ();
+        data lookup =>  ("") __ ();
     }
     AUXILIARY = "_";
     REFS = "_r_";

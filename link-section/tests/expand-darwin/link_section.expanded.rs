@@ -14,28 +14,7 @@ impl FOO {
     /// non-const contexts, `deref` is sufficient.
     pub const fn const_deref(&self) -> &'static TypedSection<fn()> {
         static SECTION: TypedSection<fn()> = {
-            let section = {
-                unsafe {
-                    ::link_section::__support::PtrBounds::new(
-                        {
-                            #[allow(missing_unsafe_on_extern)]
-                            extern "C" {
-                                #[link_name = "\u{1}section$start$__DATA$FOObh0r0BSfLQP"]
-                                static __SYMBOL: u8;
-                            }
-                            unsafe { &raw const __SYMBOL as *const () }
-                        },
-                        {
-                            #[allow(missing_unsafe_on_extern)]
-                            extern "C" {
-                                #[link_name = "\u{1}section$end$__DATA$FOObh0r0BSfLQP"]
-                                static __SYMBOL: u8;
-                            }
-                            unsafe { &raw const __SYMBOL as *const () }
-                        },
-                    )
-                }
-            };
+            let section = ::link_section::__support::Bounds::new("FOObh0r0BSfLQP");
             let name = "__DATA,FOObh0r0BSfLQP";
             ::link_section::__support::validate_section_name(name);
             unsafe { <TypedSection<fn()>>::new(name, section) }
