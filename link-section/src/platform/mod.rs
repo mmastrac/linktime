@@ -109,10 +109,18 @@ impl SectionRange {
     ///
     /// # Safety
     ///
-    /// `self` must denote a valid, aligned, readable range of `len = byte_len()
-    /// / stride` consecutive `T`s, and the returned slice's lifetime must not
-    /// outlive that memory. Callers holding `&section` tie the lifetime to that
-    /// borrow.
+    /// - `self.start.addr() <= self.end.addr()` (otherwise `byte_len()` wraps
+    ///   in release builds and passes an out-of-bounds length to
+    ///   `slice::from_raw_parts`).
+    /// - `self` must denote a valid, aligned, readable range of `len =
+    ///   byte_len() / stride` consecutive `T`s, and the returned slice's
+    ///   lifetime must not outlive that memory. Callers holding `&section` tie
+    ///   the lifetime to that borrow.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `stride == 0` (division by zero, even when `self` is empty),
+    /// or in debug builds if `self.end.addr() < self.start.addr()`.
     #[inline]
     pub unsafe fn slice_of<'a, T>(self, stride: usize) -> &'a [T] {
         let len = self.byte_len() / stride;
@@ -127,10 +135,16 @@ impl SectionRange {
     ///
     /// # Safety
     ///
-    /// As [`Self::slice_of`], plus: the caller must uphold exclusivity — no
-    /// other reference (shared or mutable) to the same memory may exist for the
-    /// returned slice's lifetime. Calling this twice on the same range without
-    /// an intervening reborrow is UB.
+    /// As [`Self::slice_of`] (including `self.start.addr() <= self.end.addr()`),
+    /// plus: the memory must be writable and the caller must uphold exclusivity
+    /// — no other reference (shared or mutable) to the same memory may exist
+    /// for the returned slice's lifetime. Calling this twice on the same range
+    /// without an intervening reborrow is UB.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `stride == 0` (division by zero, even when `self` is empty),
+    /// or in debug builds if `self.end.addr() < self.start.addr()`.
     #[inline]
     pub unsafe fn slice_of_mut<'a, T>(self, stride: usize) -> &'a mut [T] {
         let len = self.byte_len() / stride;
